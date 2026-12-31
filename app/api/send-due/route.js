@@ -1,15 +1,20 @@
-import nodemailer from 'nodemailer';
 import https from 'https';
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
-const GMAIL_USER = process.env.GMAIL_USER;      // your Gmail: 337.parth.gurav@gmail.com
-const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD; // 16-char App Password
+const RESEND_KEY = process.env.RESEND_API_KEY;
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
-});
+function letterHtml(letter) {
+  const safe = letter.body.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/\r?\n/g, '<br>');
+  return `<div style="background:#a9c6c9;padding:24px">
+  <div style="max-width:520px;margin:auto;background:#fbf1d9;padding:28px;
+    border-top:8px dashed #b3362f;font:17px/1.7 Georgia,serif;color:#2f4a6d">
+    <p>Written on ${letter.created_at.slice(0, 10)}</p>
+    <div>${safe}</div>
+    <p style="text-align:right">From your past self</p>
+  </div></div>`;
+}
 
 function supabaseRequest(method, path, body = null) {
   return new Promise((resolve, reject) => {
@@ -42,6 +47,41 @@ function supabaseRequest(method, path, body = null) {
   });
 }
 
+function resendEmail(to, subject, text, html) {
+  return new Promise((resolve, reject) => {
+    const postData = JSON.stringify({
+      from: 'onboarding@resend.dev',
+      to,
+      subject,
+      text,
+      html,
+    });
+    const options = {
+      hostname: 'api.resend.com',
+      port: 443,
+      path: '/emails',
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${RESEND_KEY}`,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(postData),
+      },
+      family: 4,
+    };
+    const req = https.request(options, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        if (res.statusCode >= 400) reject(new Error(data));
+        else resolve(JSON.parse(data));
+      });
+    });
+    req.on('error', reject);
+    req.write(postData);
+    req.end();
+  });
+}
+
 export async function GET() {
   const today = new Date().toISOString().slice(0, 10);
 
@@ -58,12 +98,12 @@ export async function GET() {
 
   for (const letter of letters) {
     try {
-      await transporter.sendMail({
-        from: `"Future Self" <${GMAIL_USER}>`,
-        to: letter.email,
-        subject: `Your letter from ${letter.created_at.slice(0,10)}`,
-        text: letter.body,
-      });
+      await resendEmail(
+        letter.email,
+        `Your letter from ${letter.created_at.slice(0,10)}`,
+        letter.body,
+        letterHtml(letter)
+      );
 
       // Mark as sent
       await supabaseRequest('PATCH', 
