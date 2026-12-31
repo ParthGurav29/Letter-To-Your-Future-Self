@@ -45,10 +45,6 @@ export default function Home() {
     setBusy(false);
   }
 
-  const now = new Date();
-  const max = new Date();
-  max.setFullYear(max.getFullYear() + 5);
-
   const socialLinks = [
     { label: 'GitHub', href: 'https://github.com/ParthGurav29', icon: 'GH' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/parth-gurav-708739279/', icon: 'LI' },
@@ -71,28 +67,29 @@ export default function Home() {
   const footer = (
     <footer className="page-footer">
       <div className="footer-content">
-        <div className="author-box">
-          <p className="author-name">Built by Parth Gurav</p>
-          <div className="footer-social-links">
-            {socialLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-social-link"
-                aria-label={link.label}
-              >
-                <span className="social-icon">{link.icon}</span>
-                <span className="social-label">{link.label}</span>
-              </a>
-            ))}
-          </div>
+        <p className="author-name-minimal">Built by Parth Gurav</p>
+        <div className="footer-social-links-minimal">
+          {socialLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-social-link-minimal"
+              aria-label={link.label}
+            >
+              {link.icon}
+            </a>
+          ))}
         </div>
         <p className="footer-note">Built with care - Letters delivered on time</p>
       </div>
     </footer>
   );
+
+  const now = new Date();
+  const max = new Date();
+  max.setFullYear(max.getFullYear() + 5);
 
   return (
     <main>
