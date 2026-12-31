@@ -1,19 +1,27 @@
-import { Merriweather } from 'next/font/google';
-import { DM_Sans } from 'next/font/google';
+import { IM_Fell_English } from 'next/font/google';
+import { Courier_Prime } from 'next/font/google';
+import { Nunito } from 'next/font/google';
 import './globals.css';
 
-const merriweather = Merriweather({
+const imFellEnglish = IM_Fell_English({
   subsets: ['latin'],
-  weight: ['400', '700', '900'],
+  weight: ['400'],
   display: 'swap',
-  variable: '--font-serif',
+  variable: '--font-heading',
 });
 
-const dmSans = DM_Sans({
+const courierPrime = Courier_Prime({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '700'],
   display: 'swap',
-  variable: '--font-sans',
+  variable: '--font-letter',
+});
+
+const nunito = Nunito({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-ui',
 });
 
 export const metadata = {
@@ -23,7 +31,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${merriweather.variable} ${dmSans.variable}`}>
+    <html lang="en" className={`${imFellEnglish.variable} ${courierPrime.variable} ${nunito.variable}`}>
       <body>{children}</body>
     </html>
   );
