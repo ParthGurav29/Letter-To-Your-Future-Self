@@ -86,7 +86,12 @@ function resendEmail(to, subject, text, html) {
   });
 }
 
-export async function GET() {
+export async function GET(request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+
   const today = new Date().toISOString().slice(0, 10);
 
   // Find due letters

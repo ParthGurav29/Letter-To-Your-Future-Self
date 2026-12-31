@@ -87,7 +87,7 @@ export default function Home() {
       {stage === 'done' && (
         <section className="paper done">
           <h2>Your letter is in our care</h2>
-          <p>It will be sent on {date}.</p>
+          <p>Check your email and confirm, so we can send it on {date}.</p>
           <ol>
             <li>Posted</li>
             <li aria-current="step">Waiting</li>
