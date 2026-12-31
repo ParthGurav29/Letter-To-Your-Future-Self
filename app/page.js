@@ -9,6 +9,8 @@ export default function Home() {
     e.preventDefault();
     const form = e.currentTarget;
     setBusy(true);
+    setMessage('');
+
     try {
       const res = await fetch('/api/letters', {
         method: 'POST',
@@ -17,7 +19,7 @@ export default function Home() {
       const data = await res.json();
       if (res.ok) {
         form.reset();
-        setMessage('Letter scheduled! It will be sent on the chosen date.');
+        setMessage('Letter scheduled! It will be emailed on the chosen date.');
       } else setMessage(data.error);
     } catch {
       setMessage('Could not schedule. Try again.');
