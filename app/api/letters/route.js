@@ -27,7 +27,7 @@ export async function POST(request) {
 
   const resend = new Resend(process.env.RESEND_API_KEY);
   const { error: mailError } = await resend.emails.send({
-    from: 'onboarding@resend.dev',
+    from: 'letters@lettertofutureself.xyz',
     to: email,
     subject: 'Confirm your letter',
     text: `Confirm here: ${process.env.APP_URL}/confirm?id=${data.id}`,

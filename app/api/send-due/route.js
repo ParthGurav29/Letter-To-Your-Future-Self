@@ -54,7 +54,7 @@ function supabaseRequest(method, path, body = null) {
 function resendEmail(to, subject, text, html) {
   return new Promise((resolve, reject) => {
     const postData = JSON.stringify({
-      from: 'onboarding@resend.dev',
+      from: 'letters@lettertofutureself.xyz',
       to,
       subject,
       text,
