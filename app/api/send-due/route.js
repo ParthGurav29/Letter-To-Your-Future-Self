@@ -1,5 +1,7 @@
 import https from 'https';
 
+export const dynamic = 'force-dynamic';
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
 const RESEND_KEY = process.env.RESEND_API_KEY;
@@ -19,7 +21,6 @@ function letterHtml(letter) {
 function supabaseRequest(method, path, body = null) {
   return new Promise((resolve, reject) => {
     const url = new URL(path, SUPABASE_URL);
-    // Add cache-busting timestamp to avoid edge caching
     url.searchParams.set('_t', Date.now().toString());
     const options = {
       hostname: url.hostname,
