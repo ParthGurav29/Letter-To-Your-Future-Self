@@ -1,160 +1,171 @@
 'use client';
-import { useState } from 'react';
+
+import { useState, useRef, useEffect } from 'react';
 
 export default function Home() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [deliveryDate, setDeliveryDate] = useState('');
+  const textareaRef = useRef(null);
 
   async function send(e) {
     e.preventDefault();
     const form = e.currentTarget;
     setBusy(true);
     setMessage('');
-
     try {
+      const formData = new FormData(form);
+      const deliveryDateValue = formData.get('deliverOn');
       const res = await fetch('/api/letters', {
         method: 'POST',
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify(Object.fromEntries(formData)),
       });
       const data = await res.json();
       if (res.ok) {
         form.reset();
-        setMessage('Letter scheduled! It will be emailed on the chosen date.');
-      } else setMessage(data.error);
+        setDeliveryDate(deliveryDateValue);
+        setSubmitted(true);
+        setMessage('Letter scheduled! It will be sent on the chosen date.');
+      } else {
+        setMessage(data.error);
+      }
     } catch {
       setMessage('Could not schedule. Try again.');
     }
     setBusy(false);
   }
 
-  const container = {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '40px 20px',
-    background: '#fafafa',
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  };
+  function writeAnother() {
+    setSubmitted(false);
+    setDeliveryDate('');
+    setMessage('');
+    if (textareaRef.current) {
+      setTimeout(() => textareaRef.current.focus(), 0);
+    }
+  }
 
-  const card = {
-    width: '100%',
-    maxWidth: '520px',
-    background: '#fff',
-    borderRadius: '16px',
-    padding: '48px',
-    boxShadow: '0 2px 12px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.03)',
-  };
+  function formatDate(dateStr) {
+    const date = new Date(dateStr + 'T00:00:00');
+    return date.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  }
 
-  const label = {
-    display: 'block',
-    fontSize: '14px',
-    fontWeight: 500,
-    color: '#333',
-    marginBottom: '8px',
-  };
+  const today = new Date().toISOString().split('T')[0];
+  const maxDate = new Date();
+  maxDate.setFullYear(maxDate.getFullYear() + 5);
+  const max = maxDate.toISOString().split('T')[0];
 
-  const inputBase = {
-    width: '100%',
-    boxSizing: 'border-box',
-    padding: '12px 14px',
-    fontSize: '16px',
-    fontFamily: 'inherit',
-    color: '#111',
-    background: '#fff',
-    border: '1px solid #e0e0e0',
-    borderRadius: '10px',
-    outline: 'none',
-    transition: 'border-color 0.15s, box-shadow 0.15s',
-  };
-
-  const textarea = { ...inputBase, minHeight: '160px', resize: 'vertical', marginBottom: '24px' };
-  const input = { ...inputBase, marginBottom: '24px' };
-
-  const button = {
-    width: '100%',
-    padding: '14px',
-    fontSize: '16px',
-    fontWeight: 600,
-    fontFamily: 'inherit',
-    color: '#fff',
-    background: '#111',
-    border: 'none',
-    borderRadius: '10px',
-    cursor: busy ? 'not-allowed' : 'pointer',
-    opacity: busy ? 0.6 : 1,
-    transition: 'opacity 0.15s, background 0.15s',
-  };
-
-  const messageStyle = {
-    marginTop: '20px',
-    fontSize: '14px',
-    color: message.startsWith('Could') || message.startsWith('Check') ? '#c00' : '#070',
-    minHeight: '20px',
-    textAlign: 'center',
-  };
-
-  const title = {
-    margin: '0 0 8px',
-    fontSize: '28px',
-    fontWeight: 700,
-    color: '#111',
-    letterSpacing: '-0.5px',
-  };
-
-  const subtitle = {
-    margin: '0 0 36px',
-    fontSize: '16px',
-    color: '#666',
-    fontWeight: 400,
-  };
+  if (submitted) {
+    return (
+      <div className="page">
+        <div className="letter-sheet envelope sealed" role="status" aria-live="polite">
+          <div className="envelope-body" />
+          <div className="envelope-flap" />
+          <div className="envelope-seal" aria-hidden="true" />
+          <div className="envelope-stamp" aria-hidden="true">
+            <span>SEALED</span>
+            <span>Future Post</span>
+          </div>
+          <div className="envelope-details">
+            <span className="envelope-delivery-label">Delivery scheduled for</span>
+            <time className="envelope-delivery-date" dateTime={deliveryDate}>
+              {formatDate(deliveryDate)}
+            </time>
+          </div>
+        </div>
+        <button
+          className="write-again-btn"
+          onClick={writeAnother}
+          type="button"
+        >
+          Write another letter
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div style={container}>
-      <main style={card}>
-        <h1 style={title}>A letter to future you</h1>
-        <p style={subtitle}>Write it now. Receive it later.</p>
+    <div className="page">
+      <main className="letter-sheet" role="main">
+        <div className="letter-content">
+          <h1 className="heading">A letter to future you</h1>
 
-        <form onSubmit={send}>
-          <label style={label}>Your letter</label>
-          <textarea
-            name="body"
-            rows={8}
-            maxLength={10000}
-            required
-            placeholder="Dear future me…"
-            style={textarea}
-          />
+          <form onSubmit={send} noValidate>
+            <label htmlFor="body" className="field-label" style={{ position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: '0' }}>
+              Your letter
+            </label>
+            <textarea
+              ref={textareaRef}
+              id="body"
+              name="body"
+              className="letter-textarea"
+              maxLength={10000}
+              required
+              placeholder="Dear future me…"
+              aria-describedby="body-hint"
+            />
+            <p id="body-hint" style={{ position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: '0' }}>
+              Maximum 10,000 characters
+            </p>
 
-          <div style={{ display: 'grid', gap: '20px', gridTemplateColumns: '1fr 1fr' }}>
-            <div>
-              <label style={label}>Send it to</label>
-              <input
-                name="email"
-                type="email"
-                required
-                placeholder="you@example.com"
-                style={input}
-              />
+            <div className="address-section">
+              <div className="address-grid">
+                <div className="field">
+                  <label htmlFor="email" className="field-label">Send it to</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    className="field-input"
+                    required
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    disabled={busy}
+                    aria-describedby="email-hint"
+                  />
+                  <p id="email-hint" style={{ position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: '0' }}>
+                    Enter a valid email address
+                  </p>
+                </div>
+                <div className="field">
+                  <label htmlFor="deliverOn" className="field-label">Deliver on</label>
+                  <input
+                    id="deliverOn"
+                    name="deliverOn"
+                    type="date"
+                    className="field-input"
+                    required
+                    min={today}
+                    max={max}
+                    disabled={busy}
+                    aria-describedby="date-hint"
+                  />
+                  <p id="date-hint" style={{ position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: '0' }}>
+                    Choose a date between today and 5 years from now
+                  </p>
+                </div>
+              </div>
             </div>
-            <div>
-              <label style={label}>Deliver on</label>
-              <input
-                name="deliverOn"
-                type="date"
-                required
-                min={new Date().toISOString().split('T')[0]}
-                style={input}
-              />
-            </div>
-          </div>
 
-          <button type="submit" style={button} disabled={busy}>
-            {busy ? 'Scheduling…' : 'Schedule letter'}
-          </button>
-        </form>
+            <button
+              type="submit"
+              className={`submit-btn ${busy ? 'loading' : ''}`}
+              disabled={busy}
+              aria-busy={busy}
+            >
+              {busy ? 'Scheduling…' : 'Schedule letter'}
+            </button>
+          </form>
 
-        <p style={messageStyle} role="status">{message}</p>
+          <p className={`message ${message.startsWith('Could') ? 'error' : 'success'}`} role="status" aria-live="polite">
+            {message}
+          </p>
+        </div>
       </main>
     </div>
   );
