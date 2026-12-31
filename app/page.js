@@ -8,6 +8,15 @@ export default function Home() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [date, setDate] = useState('');
+  const [visitorCount, setVisitorCount] = useState(null);
+
+  useEffect(() => {
+    // Fetch visitor count
+    fetch('/api/visitor-count')
+      .then(res => res.json())
+      .then(data => setVisitorCount(data.count))
+      .catch(() => setVisitorCount(null));
+  }, []);
 
   useEffect(() => {
     if (stage !== 'posting') return;
@@ -40,6 +49,40 @@ export default function Home() {
   const now = new Date();
   const max = new Date();
   max.setFullYear(max.getFullYear() + 5);
+
+  const socialLinks = [
+    { label: 'GitHub', href: 'https://github.com/ParthGurav29', icon: '⌘' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/parth-gurav-708739279/', icon: 'in' },
+    { label: 'Portfolio', href: 'https://parth-gurav-portfolio.netlify.app/', icon: '🌐' },
+  ];
+
+  const footer = (
+    <footer className="page-footer">
+      <div className="footer-content">
+        {visitorCount !== null && (
+          <div className="visitor-count">
+            👁️ {visitorCount.toLocaleString()} visitor{visitorCount !== 1 ? 's' : ''}
+          </div>
+        )}
+        <div className="social-links">
+          {socialLinks.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+              aria-label={link.label}
+            >
+              <span className="social-icon">{link.icon}</span>
+              <span className="social-label">{link.label}</span>
+            </a>
+          ))}
+        </div>
+        <p className="footer-note">Built with care • Letters delivered on time</p>
+      </div>
+    </footer>
+  );
 
   return (
     <main>
@@ -96,6 +139,8 @@ export default function Home() {
           <button onClick={() => setStage('write')}>Write another letter</button>
         </section>
       )}
+
+      {footer}
     </main>
   );
 }
