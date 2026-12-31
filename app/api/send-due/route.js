@@ -21,7 +21,6 @@ function letterHtml(letter) {
 function supabaseRequest(method, path, body = null) {
   return new Promise((resolve, reject) => {
     const url = new URL(path, SUPABASE_URL);
-    url.searchParams.set('_t', Date.now().toString());
     const options = {
       hostname: url.hostname,
       port: 443,
@@ -33,6 +32,7 @@ function supabaseRequest(method, path, body = null) {
         'Content-Type': 'application/json',
         'Prefer': 'return=representation',
         'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'If-None-Match': '*',
       },
       family: 4,
     };
