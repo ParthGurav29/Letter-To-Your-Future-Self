@@ -57,24 +57,7 @@ export default function Home() {
 
   const header = (
     <header className="page-header">
-      <div className="header-left">
-        <p className="author-name">Built by Parth Gurav</p>
-        <div className="header-social-links">
-          {socialLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="header-social-link"
-              aria-label={link.label}
-            >
-              <span className="social-icon">{link.icon}</span>
-              <span className="social-label">{link.label}</span>
-            </a>
-          ))}
-        </div>
-      </div>
+      <div className="header-left" />
       <div className="header-right">
         {visitorCount !== null && (
           <div className="visitor-count-top">
@@ -88,6 +71,24 @@ export default function Home() {
   const footer = (
     <footer className="page-footer">
       <div className="footer-content">
+        <div className="author-box">
+          <p className="author-name">Built by Parth Gurav</p>
+          <div className="footer-social-links">
+            {socialLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-link"
+                aria-label={link.label}
+              >
+                <span className="social-icon">{link.icon}</span>
+                <span className="social-label">{link.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
         <p className="footer-note">Built with care - Letters delivered on time</p>
       </div>
     </footer>
@@ -95,7 +96,16 @@ export default function Home() {
 
   return (
     <main>
-      {header}
+      <header className="page-header">
+        <div className="header-left" />
+        <div className="header-right">
+          {visitorCount !== null && (
+            <div className="visitor-count-top">
+              {'👁️ ' + visitorCount.toLocaleString() + ' visitor' + (visitorCount !== 1 ? 's' : '')}
+            </div>
+          )}
+        </div>
+      </header>
 
       <h1>A letter to future you</h1>
 
