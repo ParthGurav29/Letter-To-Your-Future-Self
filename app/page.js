@@ -4,14 +4,13 @@ import { useEffect, useState } from 'react';
 const pretty = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function Home() {
-  const [stage, setStage] = useState('write'); // write, posting, done
+  const [stage, setStage] = useState('write');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [date, setDate] = useState('');
   const [visitorCount, setVisitorCount] = useState(null);
 
   useEffect(() => {
-    // Fetch visitor count
     fetch('/api/visitor-count')
       .then(res => res.json())
       .then(data => setVisitorCount(data.count))
@@ -51,27 +50,23 @@ export default function Home() {
   max.setFullYear(max.getFullYear() + 5);
 
   const socialLinks = [
-    { label: 'GitHub', href: 'https://github.com/ParthGurav29', icon: '⌘' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/parth-gurav-708739279/', icon: 'in' },
-    { label: 'Portfolio', href: 'https://parth-gurav-portfolio.netlify.app/', icon: '🌐' },
+    { label: 'GitHub', href: 'https://github.com/ParthGurav29', icon: 'GH' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/parth-gurav-708739279/', icon: 'LI' },
+    { label: 'Portfolio', href: 'https://parth-gurav-portfolio.netlify.app/', icon: 'PF' },
   ];
 
-  const footer = (
-    <footer className="page-footer">
-      <div className="footer-content">
-        {visitorCount !== null && (
-          <div className="visitor-count">
-            👁️ {visitorCount.toLocaleString()} visitor{visitorCount !== 1 ? 's' : ''}
-          </div>
-        )}
-        <div className="social-links">
+  const header = (
+    <header className="page-header">
+      <div className="header-left">
+        <p className="author-name">Built by Parth Gurav</p>
+        <div className="header-social-links">
           {socialLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="social-link"
+              className="header-social-link"
               aria-label={link.label}
             >
               <span className="social-icon">{link.icon}</span>
@@ -79,13 +74,29 @@ export default function Home() {
             </a>
           ))}
         </div>
-        <p className="footer-note">Built with care • Letters delivered on time</p>
+      </div>
+      <div className="header-right">
+        {visitorCount !== null && (
+          <div className="visitor-count-top">
+            {'👁️ ' + visitorCount.toLocaleString() + ' visitor' + (visitorCount !== 1 ? 's' : '')}
+          </div>
+        )}
+      </div>
+    </header>
+  );
+
+  const footer = (
+    <footer className="page-footer">
+      <div className="footer-content">
+        <p className="footer-note">Built with care - Letters delivered on time</p>
       </div>
     </footer>
   );
 
   return (
     <main>
+      {header}
+
       <h1>A letter to future you</h1>
 
       {stage === 'write' && (
@@ -105,7 +116,7 @@ export default function Home() {
             </label>
           </div>
           {error && <p className="error" role="alert">{error}</p>}
-          <button disabled={busy}>{busy ? 'Posting…' : 'Post my letter'}</button>
+          <button disabled={busy}>{busy ? 'Posting...' : 'Post my letter'}</button>
         </form>
       )}
 
@@ -122,7 +133,7 @@ export default function Home() {
             <div className="postbox"><span>POST</span></div>
             <div className="van"><span>MAIL</span></div>
           </div>
-          <p role="status">Posting your letter…</p>
+          <p role="status">Posting your letter...</p>
           <button onClick={() => setStage('done')}>Skip</button>
         </section>
       )}
