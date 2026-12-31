@@ -19,6 +19,8 @@ function letterHtml(letter) {
 function supabaseRequest(method, path, body = null) {
   return new Promise((resolve, reject) => {
     const url = new URL(path, SUPABASE_URL);
+    // Add cache-busting timestamp to avoid edge caching
+    url.searchParams.set('_t', Date.now().toString());
     const options = {
       hostname: url.hostname,
       port: 443,
@@ -29,6 +31,7 @@ function supabaseRequest(method, path, body = null) {
         'Authorization': `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json',
         'Prefer': 'return=representation',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
       },
       family: 4,
     };
@@ -88,6 +91,8 @@ export async function GET() {
   // Find due letters
   const letters = await supabaseRequest('GET', 
     `/rest/v1/letters?select=*&status=eq.pending&deliver_on=lte.${today}`);
+
+  console.log(`[send-due] Found ${letters?.length || 0} pending letters for ${today}`);
 
   if (!letters?.length) {
     return Response.json({ sent: 0, message: 'No letters due today', today });
