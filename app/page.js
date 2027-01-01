@@ -45,6 +45,10 @@ export default function Home() {
     setBusy(false);
   }
 
+  const now = new Date();
+  const max = new Date();
+  max.setFullYear(max.getFullYear() + 5);
+
   const socialLinks = [
     { label: 'GitHub', href: 'https://github.com/ParthGurav29', icon: 'GH' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/parth-gurav-708739279/', icon: 'LI' },
@@ -54,13 +58,7 @@ export default function Home() {
   const header = (
     <header className="page-header">
       <div className="header-left" />
-      <div className="header-right">
-        {visitorCount !== null && (
-          <div className="visitor-count-top">
-            {'👁️ ' + visitorCount.toLocaleString() + ' visitor' + (visitorCount !== 1 ? 's' : '')}
-          </div>
-        )}
-      </div>
+      <div className="header-right" />
     </header>
   );
 
@@ -110,21 +108,17 @@ export default function Home() {
     </footer>
   );
 
-  const now = new Date();
-  const max = new Date();
-  max.setFullYear(max.getFullYear() + 5);
-
   return (
     <main>
+      {visitorCount !== null && (
+        <div className="visitor-count-fixed">
+          👁️ {visitorCount.toLocaleString()} visitor{visitorCount !== 1 ? 's' : ''}
+        </div>
+      )}
+
       <header className="page-header">
         <div className="header-left" />
-        <div className="header-right">
-          {visitorCount !== null && (
-            <div className="visitor-count-top">
-              {'👁️ ' + visitorCount.toLocaleString() + ' visitor' + (visitorCount !== 1 ? 's' : '')}
-            </div>
-          )}
-        </div>
+        <div className="header-right" />
       </header>
 
       <h1>A letter to future you</h1>

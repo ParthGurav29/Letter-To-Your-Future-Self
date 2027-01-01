@@ -541,6 +541,34 @@ button:disabled {
   }
 }
 
+/* Fixed Visitor Count - Top Right Corner */
+.visitor-count-fixed {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  font-family: var(--ui), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink);
+  opacity: 0.7;
+  background: var(--paper);
+  padding: 8px 12px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px #2f4a6d20;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .visitor-count-fixed {
+    top: 12px;
+    right: 12px;
+    font-size: 0.7rem;
+    padding: 6px 10px;
+  }
+}
+
 /* Footer - Minimal */
 .footer-content {
   display: flex;
